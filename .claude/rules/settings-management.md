@@ -1,5 +1,9 @@
 ---
-globs: "njams-sdk/src/main/java/com/im/njams/sdk/settings/**, njams-sdk/src/main/java/com/im/njams/sdk/configuration/**, njams-sdk/src/main/java/com/im/njams/sdk/NjamsSettings.java, njams-sdk-sample-client/src/main/resources/settings_full.properties"
+paths:
+  - "njams-sdk/src/main/java/com/im/njams/sdk/settings/**"
+  - "njams-sdk/src/main/java/com/im/njams/sdk/configuration/**"
+  - "njams-sdk/src/main/java/com/im/njams/sdk/NjamsSettings.java"
+  - "njams-sdk-sample-client/src/main/resources/settings_full.properties"
 ---
 
 # Settings Management
