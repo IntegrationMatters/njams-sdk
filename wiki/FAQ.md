@@ -24,6 +24,12 @@ under [Which settings can I use](#which-settings-can-i-use) (`since`/`changed`/`
   [General SDK Settings](#general-sdk-settings) table below.
 - **Default `ProcessModelLayouter` changed** to `CommonBfsModelLayouter` — see
   [How to modify the process model view (SVG)](#how-to-modify-the-process-model-view-svg) below.
+- **The nJAMS server UI no longer modifies the process diagram (SVG).** Starting with server 6.2.0, a diagram sent
+  by an SDK 6.0.0 or later is shown as the SDK rendered it: the UI does not shorten, restyle or rearrange it
+  anymore. The SVG must therefore be complete and self-contained. The built-in `NjamsProcessDiagramFactory` does
+  this; a custom `ProcessDiagramFactory` or XSLT post-processing must too. Diagrams from SDKs older than 6.0.0 are
+  still adjusted by the server as before. The server decides per diagram version, by the SDK version of the client
+  that sent it. See [Modifying the SVG output](#modifying-the-svg-output) below.
 
 ### Deprecations and replacements
 
@@ -479,6 +485,12 @@ The built-in `NjamsProcessDiagramFactory` generates SVG that meets the structura
 nJAMS server. **Replacing it with a completely custom `ProcessDiagramFactory` implementation is not recommended** — the
 server relies on specific SVG conventions that `NjamsProcessDiagramFactory` encodes. Instead, extend or configure the
 existing factory.
+
+> **The SVG is shown as rendered.** With nJAMS server 6.2.0 or later, the UI displays the SVG of an SDK 6.0.0 or
+> later unchanged. Whatever your factory or XSLT produces is exactly what users see: the layout, the label lengths
+> and the styling are the SDK's responsibility. Labels that `NjamsProcessDiagramFactory` truncates carry the full
+> text in an `nj-sdk-tooltip` attribute, which the UI shows as a tooltip; keep that attribute if you post-process
+> the SVG.
 
 **XSLT post-processing** — supply an XSLT stylesheet to be applied to the SVG DOM just before it is serialized to a
 string. Use this to restyle, reorder, or augment the generated SVG without touching the drawing logic:
