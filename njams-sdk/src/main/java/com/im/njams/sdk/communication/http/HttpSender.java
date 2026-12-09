@@ -208,6 +208,7 @@ public class HttpSender extends AbstractSender {
             if (client == null) {
                 client = clientFactory.createClient();
             }
+            clientFactory.holdSession();
             testConnection();
             setConnectionStatus(ConnectionStatus.CONNECTED);
         } catch (final Exception e) {
@@ -284,11 +285,14 @@ public class HttpSender extends AbstractSender {
     }
 
     /**
-     * Close the HTTP Client
+     * Disconnects this sender and releases its hold on the server session; the last release logs the session out.
      */
     @Override
     public void close() {
         setConnectionStatus(ConnectionStatus.DISCONNECTED);
+        if (clientFactory != null) {
+            clientFactory.releaseSession();
+        }
     }
 
     @Override

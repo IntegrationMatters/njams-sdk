@@ -35,6 +35,8 @@ Changed behavior:
   name in `njams.sdk.communication.jms.jmsFactory` or `njams.sdk.communication.jms.connectionFactory` no longer
   matches; name it by its SPI name or its simple class name instead. A factory of your own is unaffected — a
   fully qualified name still matches.
+- With `njams.sdk.communication.http.user` set, an expired, locked or not yet valid account, or an expired password,
+  is rejected by the HTTP transport.
 - A client version is mandatory. `Njams` now fails to start when neither a version file nor the constructor
   argument provides one, instead of reporting `unknown` or no version at all — see
   [Where does the client version come from](#where-does-the-client-version-come-from).
@@ -421,7 +423,8 @@ njams.sdk.communication.http.dataprovider.suffix=sdk
 ```
 
 `njams.sdk.communication.http.user`/`.password` are additionally required only if the nJAMS server enforces
-authentication (supported since nJAMS server 6.0.1).
+authentication (supported since nJAMS server 6.0.1). With credentials configured, the SDK holds one server session
+instead of authenticating every request.
 
 | Property                                                              | Default | Description                                                                                                                                                                             | Tags                                                                                                                                                                                                                                                                                 |
 |-----------------------------------------------------------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

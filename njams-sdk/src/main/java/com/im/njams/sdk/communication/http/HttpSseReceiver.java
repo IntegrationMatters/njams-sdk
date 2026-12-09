@@ -148,6 +148,7 @@ public class HttpSseReceiver extends AbstractReceiver implements BackgroundEvent
                 if (client == null) {
                     client = clientFactory.createClient();
                 }
+                clientFactory.holdSession();
                 BackgroundEventSource.Builder builder =
                     new BackgroundEventSource.Builder(this,
                         new EventSource.Builder(
@@ -292,6 +293,7 @@ public class HttpSseReceiver extends AbstractReceiver implements BackgroundEvent
             client.connectionPool().evictAll();
             client = null;
         }
+        clientFactory.releaseSession();
     }
 
     protected void sendReply(final String requestId, final Instruction instruction, final String clientId) {
