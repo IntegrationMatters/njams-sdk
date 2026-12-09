@@ -134,7 +134,7 @@ Topic-specific rules that apply either always or only when working with certain 
 | Rule file | Applies to | Topic |
 |---|---|---|
 | `jira-workflow.md` | always | Ticket lifecycle, labels, fix version, descriptions, closing comments |
-| `commit-conventions.md` | always | Smart Commit message format, branching policy, pushing |
+| `commit-conventions.md` | always | Smart Commit message format, commit granularity, branching policy, pushing |
 | `message-format-changes.md` | always | nJAMS message format change-confirmation gate |
 | `development-workflow-skills.md` | always | Which skill to invoke for new features / modifications / bug fixes / SonarCloud findings |
 | `public-api-design.md` | `njams-sdk/src/main/java/**` | Public API surface, relocated/shaded types, visibility, immutability |

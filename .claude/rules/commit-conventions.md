@@ -34,6 +34,36 @@ Every commit that references a ticket must include a description. The `#comment`
 
 **Before every commit, verify that the referenced ticket actually matches the change.** Check the ticket's summary (and description if needed) against the diff. If the ticket does not describe what is being committed, propose a recent ticket that better fits. If no suitable ticket exists, ask the user before committing.
 
+## Granularity
+
+- One commit per self-contained step that builds and passes its tests, typically:
+  1. the baseline tests that pin the current behaviour (`njams-safe-modification` / `njams-bug-fix`), committed
+     before the change, so the history shows they passed on the old code (except for a small bug fix, see below);
+  2. a refactoring the change needs, if any;
+  3. the feature or fix with its tests, documentation (Javadoc, `wiki/`) and topic specs.
+
+  A small ticket without baseline tests gets one commit. This overrides a skill's "frequent commits" and its commit
+  step per task (e.g. `superpowers:writing-plans`, `superpowers:executing-plans`).
+- **A small bug fix gets one commit**: baseline tests, the fix with its tests and the small Sonar cleanup of the same
+  files go together. Small means a local change in one or two production files, no refactoring step and no change
+  to a public or SPI contract. The baseline must still run green on the old code; the ticket's closing comment states
+  that, instead of a separate commit showing it.
+- Ticket specs and plans (`docs/superpowers/`) are never committed on their own: they go into the commit of the step
+  they belong to, or stay uncommitted.
+- Review and audit findings, corrections and documentation follow-ups for an unpushed commit of the same work are
+  folded into the commit they correct, not added as new commits: `git commit --fixup <sha>`, then
+  `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>` (Git Bash), `<base>` being the parent of the corrected
+  commit. Only when:
+  1. every commit after `<base>` is unpushed (`git log origin/<branch>..HEAD`) and is this session's own work; if
+     another session committed in between, make a new commit instead;
+  2. the working tree and the staging area hold nothing else (no `--autostash`).
+
+  Check `git log --stat <base>..HEAD` afterwards. A fixup to the baseline commit must keep its tests passing on the
+  old code. A pushed commit is never rewritten; its correction is a new commit.
+- Never `--amend`, never skip hooks, stage specific files only.
+- Changes to the Claude configuration (`.claude/`, `CLAUDE.md`) are collected and committed once, at the end of
+  the ticket or the session, in a commit of their own.
+
 ## Branching
 
 **A change belongs to the release defined by the current branch's root `pom.xml`** (version with `-SNAPSHOT`

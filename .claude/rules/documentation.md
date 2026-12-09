@@ -16,6 +16,9 @@ modules (see `sample-modules.md`).
   allowed only as a concept, never as implementation detail: "Calculates the response code by evaluating the
   status" is fine, "Calculates the response code by splitting the status into severity and code, then …" is not.
   The implementation shows the details, and a description of them goes stale with the next change.
+  Triggers may be named as concepts ("renewed when the server no longer accepts it"), never in terms of the
+  implementation ("a rejected login answers the triggering request with its status"). A sentence a reader cannot
+  follow without knowing the code is a sign of too much detail.
 - **Nothing for the obvious.** A member whose name and signature already say what it does needs no description
   beyond what checkstyle requires.
 - **Comments inside method bodies are limited to non-obvious parts:** special-case handling that is not obvious
