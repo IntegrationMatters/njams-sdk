@@ -25,10 +25,12 @@ import com.im.njams.sdk.common.NjamsSdkRuntimeException;
 import com.im.njams.sdk.settings.ClientSettings;
 
 import okhttp3.Call;
+import okhttp3.Headers;
 import okhttp3.OkHttpClient;
 import okhttp3.Protocol;
 import okhttp3.Request;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 /**
  * Unit tests for {@link HttpSender}: configuration validation in {@link HttpSender#init} and the
@@ -394,5 +396,45 @@ public class HttpSenderTest {
         HttpSender sender = initializedSender();
         assertTrue("a wrapped 413 must still classify as rejected", sender.isMessageRejected(
             new NjamsSdkRuntimeException("Failed to send log message", new HttpStatusException(sender.url, 413))));
+    }
+
+    private static Response responseWithBody(int code, ResponseBody body) {
+        Request dummy = new Request.Builder().url("http://localhost").build();
+        return new Response.Builder().request(dummy).protocol(Protocol.HTTP_1_1).code(code).message("x").body(body)
+            .build();
+    }
+
+    @Test
+    public void sendClosesTheResponse() throws IOException {
+        HttpSender sender = initializedSender();
+        ResponseBody body = mock(ResponseBody.class);
+        sender.client = mockClientReturning(responseWithBody(200, body));
+
+        sender.send(logMessage(), "session-1");
+
+        verify(body).close();
+    }
+
+    @Test
+    public void connectClosesTheConnectionTestResponse() throws IOException {
+        HttpSender sender = initializedSender();
+        ResponseBody body = mock(ResponseBody.class);
+        sender.client = mockClientReturning(responseWithBody(200, body));
+
+        sender.connect();
+
+        verify(body).close();
+    }
+
+    @Test
+    public void headersForLogMasksCredentialsAndCookies() {
+        String logged = HttpSender.headersForLog(Headers.of("Authorization", "Basic abc", "Cookie", "JSESSIONID=x",
+            "Proxy-Authorization", "Basic def", "X-Test", "v"));
+
+        assertTrue(logged, logged.contains("Authorization=***"));
+        assertTrue(logged, logged.contains("Cookie=***"));
+        assertTrue(logged, logged.contains("Proxy-Authorization=***"));
+        assertTrue(logged, logged.contains("X-Test=v"));
+        assertFalse(logged, logged.contains("abc") || logged.contains("def") || logged.contains("JSESSIONID=x"));
     }
 }

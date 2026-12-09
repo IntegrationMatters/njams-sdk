@@ -32,7 +32,11 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -56,6 +60,7 @@ import com.im.njams.sdk.communication.fragments.SplitSupport.SplitIterator;
 import com.im.njams.sdk.utils.JsonUtils;
 import com.im.njams.sdk.utils.StringUtils;
 
+import okhttp3.Headers;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Request.Builder;
@@ -84,11 +89,14 @@ public class HttpSender extends AbstractSender {
             this.method = method;
         }
 
-        private Response execute() {
+        /** @return the response status, or {@code null} if the call failed. */
+        private Integer execute() {
             try {
                 final Response response = request.execute();
-                LOG.debug("{} response={}", this, response.code());
-                return response;
+                final int status = response.code();
+                HttpClientFactory.closeResponse(response);
+                LOG.debug("{} response={}", this, status);
+                return status;
             } catch (IOException e) {
                 LOG.debug("{} test call failed", this, e);
                 return null;
@@ -114,6 +122,9 @@ public class HttpSender extends AbstractSender {
      */
     private static final String INGEST_API_PATH = "api/processing/ingest/";
     private static final String LEGACY_CONNECTION_TEST_PATH = "api/public/version";
+
+    private static final Set<String> MASKED_HEADERS =
+        new HashSet<>(Arrays.asList("authorization", "proxy-authorization", "cookie"));
 
     private static final int OK = 200;
     private static final int NO_CONTENT = 204;
@@ -228,34 +239,33 @@ public class HttpSender extends AbstractSender {
      */
     private void testConnection() {
         ConnectionTest testCon = connectionTest;
-        final Response response;
+        final Integer status;
         if (testCon == null) {
             testCon = getConnectionTest(ConnectionTestMode.STANDARD);
-            Response probe = testCon.execute();
-            if (probe != null && probe.code() == METHOD_NOT_ALLOWED) {
+            Integer probe = testCon.execute();
+            if (probe != null && probe == METHOD_NOT_ALLOWED) {
                 // 405 -> The server does not know about HEAD on that resource -> use legacy fallback
                 testCon = getConnectionTest(ConnectionTestMode.LEGACY);
                 LOG.info("Switched to legacy http connection test implementation.");
                 probe = testCon.execute();
             }
             connectionTest = testCon;
-            response = probe;
+            status = probe;
         } else {
-            response = testCon.execute();
+            status = testCon.execute();
         }
-        if (response != null) {
-            if (response.code() == OK || response.code() == NO_CONTENT) {
+        if (status != null) {
+            if (status == OK || status == NO_CONTENT) {
                 return;
             }
-            if (response.code() == NOT_FOUND) {
+            if (status == NOT_FOUND) {
                 throw new IllegalStateException("No active dataprovider found at: " + testCon.url);
             }
-            if (response.code() == UNAUTHORIZED || response.code() == FORBIDDEN) {
+            if (status == UNAUTHORIZED || status == FORBIDDEN) {
                 throw new IllegalStateException(
-                    "Authorization failure; received status " + response.code() + " from " + testCon);
+                    "Authorization failure; received status " + status + " from " + testCon);
             }
-            throw new IllegalStateException(
-                "Received unexpected status " + response.code() + " from: " + testCon);
+            throw new IllegalStateException("Received unexpected status " + status + " from: " + testCon);
         }
         throw new IllegalStateException("No response from: " + testCon);
 
@@ -420,13 +430,27 @@ public class HttpSender extends AbstractSender {
         headers.entrySet().forEach(e -> requestBuilder.header(e.getKey(), e.getValue()));
         requestBuilder.header("Content-Length", String.valueOf(msg.getBytes("UTF-8").length));
         final Response response = client.newCall(requestBuilder.build()).execute();
-        if (LOG.isTraceEnabled()) {
-            // logging request headers after execution to ensure that all interceptors adding headers have been executed
-            LOG.trace("Protocol-headers={}", StreamSupport.stream(response.request().headers().spliterator(), false)
-                .map(h -> h.getFirst() + "=" + h.getSecond()).collect(Collectors.toList()));
-            LOG.trace("POST response: {}", response.code());
+        try {
+            if (LOG.isTraceEnabled()) {
+                // logging request headers after execution to ensure that all interceptors adding headers have been
+                // executed
+                LOG.trace("Protocol-headers={}", headersForLog(response.request().headers()));
+                LOG.trace("POST response: {}", response.code());
+            }
+            return response.code();
+        } finally {
+            HttpClientFactory.closeResponse(response);
         }
-        return response.code();
+    }
+
+    /**
+     * @return the given headers for logging, with the values of credential and session headers masked.
+     */
+    static String headersForLog(final Headers headers) {
+        return StreamSupport.stream(headers.spliterator(), false)
+            .map(h -> h.getFirst() + "=" + (MASKED_HEADERS.contains(h.getFirst().toLowerCase(Locale.ROOT)) ? "***"
+                : h.getSecond()))
+            .collect(Collectors.joining(", ", "[", "]"));
     }
 
     @Override
