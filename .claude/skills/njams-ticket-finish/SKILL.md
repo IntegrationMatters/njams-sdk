@@ -19,6 +19,8 @@ Closing a ticket is the mirror image of `njams-ticket-start`, and it's just as e
 
 **If the API contract a touched member belongs to is itself unclear, ask — don't guess.** Java `public`/`protected` visibility is not the same thing as public API in this codebase, and public API itself isn't one contract (see `public-api-design.md`): a member can be Internal despite the modifier (e.g. `communication/` plumbing that isn't part of the SPI or Wire Contract), the Client Contract, the SPI Contract, or the Wire Contract — and none of these carry the same breaking-change weight (the Wire Contract doesn't use the label at all). If a touched member doesn't clearly fall into one of these — it's not covered by an existing documented exclusion, and you can't confidently say which contract it belongs to — stop and ask the user which it is rather than picking a label on a guess. Getting this wrong is exactly the failure mode this label exists to prevent.
 
+**Complete the description's Test coverage line before resolving** (format in `jira-workflow.md`, "Jira ticket descriptions"), against what was actually built and tested. Edit the description; don't repeat the coverage in the closing comment. A ticket created without the line gets it now.
+
 **Post a closing comment before or as part of resolving**, and keep it brief: state that the issue is resolved and optionally the root cause. Implementation detail belongs in commit messages, not the Jira comment. Every comment posted to Jira must end with:
 ```
 ---
@@ -58,6 +60,7 @@ digraph ticket_finish {
     "Merge ticket specs + diff into topic specs" [shape=box];
     "User confirms topic-spec diff?" [shape=diamond];
     "Commit topic specs" [shape=box];
+    "Complete Test coverage line in description" [shape=box];
     "Post signed closing comment" [shape=box];
     "Set resolution=Done, unassign" [shape=box];
     "Delete ticket specs and plans" [shape=box];
@@ -79,7 +82,8 @@ digraph ticket_finish {
     "Merge ticket specs + diff into topic specs" -> "User confirms topic-spec diff?";
     "User confirms topic-spec diff?" -> "Merge ticket specs + diff into topic specs" [label="no, revise"];
     "User confirms topic-spec diff?" -> "Commit topic specs" [label="yes"];
-    "Commit topic specs" -> "Post signed closing comment";
+    "Commit topic specs" -> "Complete Test coverage line in description";
+    "Complete Test coverage line in description" -> "Post signed closing comment";
     "Post signed closing comment" -> "Set resolution=Done, unassign";
     "Set resolution=Done, unassign" -> "Delete ticket specs and plans";
     "Delete ticket specs and plans" -> "Done";
@@ -113,10 +117,13 @@ List the files in the ticket's diff, then grep `.claude/rules/*.md` for the head
 **5. Consolidate into the topic specs.**
 Read the ticket's specs under `docs/superpowers/specs/` and its diff, and find the affected topic specs under `docs/specs/` (grep for the touched classes and the area). Rewrite the affected parts so each topic spec reads as the current state, following `specs-and-plans-lifecycle.md`. Create a new topic spec when the ticket introduced an area no topic spec covers yet. Diagrams the topic spec uses go into `docs/specs/<topic>/`. If a ticket spec of an already resolved ticket covers the same topic and is now fully absorbed, propose deleting it in step 7 too. Show the user the diff, revise until they confirm, and commit it once they agree. If nothing needs to change, state why and get that confirmed instead.
 
-**6. Comment, then resolve.**
+**6. Complete the Test coverage line.**
+Rate how well automated tests cover the issue (*full*, *partial*, *none*) and name the evidence by test class and kind. Edit the ticket description, then read it back.
+
+**7. Comment, then resolve.**
 Post the closing comment first (or as part of the same transition, depending on the tool), then set resolution to `Done` and clear the assignee.
 
-**7. Only now, delete the ticket's specs and plans.**
+**8. Only now, delete the ticket's specs and plans.**
 With the ticket actually resolved, delete `docs/superpowers/plans/*-sdk-<ticket-number>-*.md`, `docs/superpowers/specs/*-sdk-<ticket-number>-*` and any asset folder `docs/superpowers/specs/sdk-<ticket-number>-*/`. Delete in the same step any absorbed leftover spec the user agreed to in step 5. Commit the deletion once the user agrees. Don't delete anything earlier in the sequence — "code shipped" and "ticket resolved" are different things.
 
 ## Common Mistakes
@@ -135,4 +142,5 @@ With the ticket actually resolved, delete `docs/superpowers/plans/*-sdk-<ticket-
 | Deleting specs or plans before the ticket is actually resolved (e.g. right after code ships) | Wait until resolution=Done is actually set — merged code isn't the same as a resolved ticket |
 | Closing a ticket that changed a setting without checking the FAQ/properties file | Run njams-settings-sync first |
 | Resolving without checking the project rules' `## Ticket completion checks` | Grep `.claude/rules/*.md` for the heading and apply the ones whose scope matches the diff |
+| Resolving with the Test coverage line missing or still "To be completed when resolving." | Complete it against what was built and tested, in the description, not the closing comment |
 | Writing a long technical closing comment | Keep it to root cause + resolution; details belong in commits |

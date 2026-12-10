@@ -50,6 +50,11 @@ Waiting for a condition with a generous deadline (polling until it holds, a latc
 timing-based test and is fine, also where a spec says "no timing-based tests". Asserting on durations, or relying on
 a fixed sleep for the outcome to have happened, is timing-based and must be avoided.
 
+## Java version
+
+CI tests on JDK 11, the minimum Java version. Before a push, run tests that depend on JDK behaviour, such as an
+in-process HTTP server or an SSL setup, on JDK 11 as well.
+
 ## Coverage
 
 Cover all new/changed code with tests. For modifications to existing code, invoke the `njams-safe-modification` skill

@@ -44,11 +44,12 @@ how the current fix/feature turned out to be shaped, it's reframed sub-scope of 
 
 **When resolving a Jira ticket, set the resolution to `Done` and the assignee to unassigned.** As part of transitioning a ticket to a resolved/done state, clear the assignee field.
 
-**Jira ticket descriptions** focus on WHAT is needed, not HOW it is implemented. No design decisions or implementation details belong in the description, even when the ticket is created after the work is done. Structure every description in two parts:
+**Jira ticket descriptions** focus on WHAT is needed, not HOW it is implemented. No design decisions or implementation details belong in the description, even when the ticket is created after the work is done. Structure every description in three parts:
 1. **Brief summary** — a short abstract readable in ~30 seconds.
 2. **Detail section** — context, constraints, and acceptance criteria needed to understand the task; still no implementation decisions.
+3. **Test coverage** — one line, completed when resolving (before that: "To be completed when resolving."): *full*, *partial* or *none*, plus the evidence. Full: the automated tests covering the issue, by class and kind (unit, integration `*IT`, Docker resilience suite `njams-sdk-communication-it`, JMS namespace harness). Partial: what is covered and what is not. None: why. It applies to every ticket type; a ticket created without it gets it when resolved.
 
-**Closing comments** should be brief: state that the issue is resolved and optionally note the root cause. Do not include deep technical detail about how the solution was implemented — that belongs in commit messages or PR descriptions. Post closing/summary comments only when the user actually resolves the ticket, not as soon as the work feels done.
+**Closing comments** should be brief: state that the issue is resolved and optionally note the root cause. Do not include deep technical detail about how the solution was implemented — that belongs in commit messages or PR descriptions. How the result was verified belongs in the description's Test coverage line, not in the comment. Post closing/summary comments only when the user actually resolves the ticket, not as soon as the work feels done.
 
 **While working on a ticket, end responses with the ticket key, title, and status.**
 

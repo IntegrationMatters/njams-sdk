@@ -147,7 +147,7 @@ Topic-specific rules that apply either always or only when working with certain 
 | `communication-layer.md` | `communication/**` | Not-public-API boundary, transport independence, when to propose the communication-it suite |
 | `kafka-argos-deprecated.md` | `communication/kafka/**`, `argos/**` | Standing deprecation policy |
 | `settings-management.md` | `settings/**`, `configuration/**`, `NjamsSettings.java` | Setting-key rules, FAQ settings reference sync |
-| `testing-conventions.md` | `njams-sdk/src/test/**` | Test infra (`AbstractTest`, `TestSender`), coverage requirements |
+| `testing-conventions.md` | `njams-sdk/src/test/**` | Test infra (`AbstractTest`, `TestSender`), JDK 11 test runs, coverage requirements |
 | `sample-modules.md` | `njams-sdk-sample-client/**`, `njams-sdk-sample-app/**` | Looser demo-only standards |
 | `wiki-drafts.md` | `wiki/**` | Wiki draft editing workflow, FAQ update triggers, FAQ audience (implementer-facing, not a changelog) |
 | `specs-and-plans-lifecycle.md` | `docs/superpowers/plans/**`, `docs/superpowers/specs/**`, `docs/specs/**` | Ticket specs and plans live until their ticket is resolved, permanent topic specs and their content, plan heading structure |
