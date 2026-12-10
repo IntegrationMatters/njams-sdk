@@ -420,15 +420,23 @@ public class FakeNjamsAuthServer extends ExternalResource {
     }
 
     private static void respond(HttpExchange ex, int status) throws IOException {
+        drainRequest(ex);
         ex.sendResponseHeaders(status, -1);
+        ex.close();
     }
 
     private static void respond(HttpExchange ex, int status, String body) throws IOException {
+        drainRequest(ex);
         final byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         ex.sendResponseHeaders(status, bytes.length);
         try (OutputStream os = ex.getResponseBody()) {
             os.write(bytes);
         }
+    }
+
+    /** Reads what is left of the request body: JDK 11's server would otherwise parse it as the next request. */
+    private static void drainRequest(HttpExchange ex) throws IOException {
+        readAll(ex.getRequestBody());
     }
 
     private static byte[] readAll(InputStream in) throws IOException {
